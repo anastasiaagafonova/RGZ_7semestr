@@ -37,10 +37,10 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d claims"
-          --health-interval 2s
+          --health-cmd "pg_isready -h 127.0.0.1 -p 5432 -U postgres -d claims"
+          --health-interval 5s
           --health-timeout 5s
-          --health-retries 30
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -66,6 +66,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+      POSTGRES_HOST: localhost
+      POSTGRES_USER: postgres
+      POSTGRES_DB: claims
     steps:
       - uses: actions/checkout@v4
       - run: docker compose up -d --build
