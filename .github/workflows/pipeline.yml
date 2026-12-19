@@ -19,14 +19,17 @@ jobs:
             requirements-dev.txt
       - run: pip install -r requirements-dev.txt
       - run: ruff check .
+
   test:
     runs-on: ubuntu-latest
     env:
       POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
       POSTGRES_HOST: localhost
+      POSTGRES_USER: postgres
+      POSTGRES_DB: claims
     services:
       db:
-        image: postgres:16-alpine
+        image: postgres:16
         env:
           POSTGRES_DB: claims
           POSTGRES_USER: postgres
@@ -34,10 +37,10 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d claims"
-          --health-interval 5s
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d claims"
+          --health-interval 2s
           --health-timeout 5s
-          --health-retries 10
+          --health-retries 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -50,11 +53,13 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: python -m scripts.create_schema
       - run: python -m pytest -q
+
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t claims-app .
+
   deploy:
     if: github.event_name == 'push'
     needs: [lint, test, build]
