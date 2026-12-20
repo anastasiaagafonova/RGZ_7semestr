@@ -95,6 +95,20 @@ jobs:
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
         run: docker compose up -d --build
 
+      - name: Wait for application
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8000/health > /dev/null; then
+              echo "Application is ready"
+              exit 0
+            fi
+            echo "Waiting for application... attempt $i/30"
+            sleep 2
+          done
+          echo "Application did not become ready in time"
+          docker compose logs
+          exit 1
+
       - name: Run smoke test
         run: python scripts/smoke.py
 
