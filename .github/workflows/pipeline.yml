@@ -82,36 +82,30 @@ jobs:
         run: docker build -t claims-app:latest .
 
   deploy:
-    runs-on: ubuntu-latest
+    if: github.event_name == 'push'
     needs: [lint, test, build]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Docker Compose
-        run: docker compose version
+      - uses: actions/checkout@v4
 
       - name: Start application
         env:
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
         run: docker compose up -d --build
 
-      - name: Wait for application
-        run: |
-          for i in {1..30}; do
-            if curl --fail http://localhost:8000/health; then
-              exit 0
-            fi
-            sleep 2
-          done
-          docker compose ps -a
-          docker compose logs
-          exit 1
-
       - name: Run smoke test
         run: python scripts/smoke.py
 
+      - name: Logs on failure
+        if: failure()
+        env:
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+        run: docker compose logs
+
       - name: Stop application
         if: always()
-        run: docker compose down
+        env:
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+        run: docker compose down -v
