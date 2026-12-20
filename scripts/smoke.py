@@ -26,7 +26,7 @@ for _ in range(60):
 else:
     raise RuntimeError('Приложение недоступно')
 
-#создание рекламации и выполнение действия
+
 code, item = request('/api/v1/claims', {'supplier': 'Test', 'product': 'Стул',
                      'batch': 'B-1', 'quantity': 1, 'amount': 1000, 'defect': 'Скол'})
 assert code == 201 and item['status'] == 'draft'
