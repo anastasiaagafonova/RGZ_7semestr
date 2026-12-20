@@ -76,3 +76,4 @@ $env:POSTGRES_HOST = "localhost"
 ## Документы
 
 `docs/01_bpmn.bpmn` — BPMN 2.0; `docs/01_bpmn.drawio` и `docs/02_states.drawio` — редактируемые схемы, рядом PNG; `docs/states.md` — состояния и переходы. После правок синхронизируйте исходники и PNG.
+CI measurement.
