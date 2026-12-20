@@ -70,9 +70,40 @@ jobs:
       POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
-      - run: docker compose up -d --build
-      - run: python scripts/smoke.py
-      - if: failure()
+
+      - name: Start application
+        env:
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+        run: docker compose up -d --build
+
+      - name: Wait for application
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8000/health > /dev/null; then
+              echo "Application is ready"
+              exit 0
+            fi
+            echo "Waiting for application... attempt $i/30"
+            sleep 2
+          done
+          echo "Application did not become ready in time"
+          docker compose logs
+          exit 1
+
+      - name: Check containers
+        run: docker compose ps -a
+
+      - name: Run smoke test
+        run: python scripts/smoke.py
+
+      - name: Logs on failure
+        if: failure()
+        env:
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
         run: docker compose logs
-      - if: always()
+
+      - name: Stop application
+        if: always()
+        env:
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
         run: docker compose down -v
