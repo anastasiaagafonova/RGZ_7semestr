@@ -20,7 +20,7 @@ for _ in range(60):
         if code == 200 and result['db'] == 'ok':
             print('Health: 200')
             break
-    except (URLError, TimeoutError):
+    except (URLError, TimeoutError, ConnectionResetError):
         pass
     time.sleep(2)
 else:
