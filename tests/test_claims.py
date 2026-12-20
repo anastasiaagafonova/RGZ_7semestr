@@ -1,7 +1,8 @@
 from uuid import uuid4
-from fastapi.testclient import TestClient
-from app.main import app
 
+from fastapi.testclient import TestClient
+
+from app.main import app
 
 client = TestClient(app)
 PATH = '/api/v1/claims'

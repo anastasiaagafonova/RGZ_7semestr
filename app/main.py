@@ -1,17 +1,26 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import UUID, uuid4
+
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from sqlalchemy import func, select, text, insert, update
+from sqlalchemy import func, insert, select, text, update
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException as StarletteHTTPException
-from app.database import engine
-from app.tables import claims, claim_history, now
-from app.schemas import (ActionIn, ActionList, ClaimCreate, ClaimList, ClaimOut,
-                         ErrorOut, HealthOut, HistoryOut)
-from app.states import STATES
 
+from app.database import engine
+from app.schemas import (
+    ActionIn,
+    ActionList,
+    ClaimCreate,
+    ClaimList,
+    ClaimOut,
+    ErrorOut,
+    HealthOut,
+    HistoryOut,
+)
+from app.states import STATES
+from app.tables import claim_history, claims, now
 
 app = FastAPI(title='Рекламации поставщикам')
 ROLES = {'quality', 'warehouse', 'lawyer', 'supplier', 'system'}
@@ -102,11 +111,11 @@ async def list_claims(status: list[str] | None = Query(None), created_from: date
         stmt = stmt.where(claims.c.status.in_(status))
     if created_from is not None:
         if created_from.tzinfo is None:
-            created_from = created_from.replace(tzinfo=timezone.utc)
+            created_from = created_from.replace(tzinfo=UTC)
         stmt = stmt.where(claims.c.created_at >= created_from)
     if created_to is not None:
         if created_to.tzinfo is None:
-            created_to = created_to.replace(tzinfo=timezone.utc)
+            created_to = created_to.replace(tzinfo=UTC)
         stmt = stmt.where(claims.c.created_at <= created_to)
     if supplier is not None:
         stmt = stmt.where(claims.c.supplier == supplier)

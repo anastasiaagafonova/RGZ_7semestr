@@ -1,7 +1,19 @@
-from datetime import datetime, timezone
-from sqlalchemy import (MetaData, Table, Column, CheckConstraint, DateTime, ForeignKey,
-                        Numeric, String, Text, Uuid, Integer, Boolean)
+from datetime import UTC, datetime
 
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    Column,
+    DateTime,
+    ForeignKey,
+    Integer,
+    MetaData,
+    Numeric,
+    String,
+    Table,
+    Text,
+    Uuid,
+)
 
 #допустимые статусы рекламации
 STATUSES = ('draft', 'reviewing', 'revision', 'ready', 'waiting',
@@ -10,7 +22,7 @@ metadata = MetaData()
 
 
 def now():
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 #таблица рекламаций

@@ -1,8 +1,7 @@
 import json
 import time
-from urllib.request import Request, urlopen
 from urllib.error import URLError
-
+from urllib.request import Request, urlopen
 
 BASE = 'http://localhost:8000'
 

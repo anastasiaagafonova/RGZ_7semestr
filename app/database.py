@@ -1,8 +1,8 @@
 import os
-from sqlalchemy import URL
-from sqlalchemy.pool import NullPool
-from sqlalchemy.ext.asyncio import create_async_engine
 
+from sqlalchemy import URL
+from sqlalchemy.ext.asyncio import create_async_engine
+from sqlalchemy.pool import NullPool
 
 #подключение к postgresql
 url = URL.create('postgresql+asyncpg', username='postgres',

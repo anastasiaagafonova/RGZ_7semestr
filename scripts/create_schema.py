@@ -1,4 +1,5 @@
 import asyncio
+
 from app.database import engine
 from app.tables import metadata
 
