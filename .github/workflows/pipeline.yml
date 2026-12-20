@@ -14,10 +14,8 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-          cache-dependency-path: |
-            requirements.txt
-            requirements-dev.txt
-      - run: pip install -r requirements-dev.txt
+      - run: pip install -r requirements.txt
+      - run: pip install pytest pytest-asyncio ruff
       - run: ruff check .
 
   test:
@@ -29,15 +27,15 @@ jobs:
       POSTGRES_DB: claims
     services:
       db:
-        image: postgres:16
+        image: postgres:16-alpine
         env:
-          POSTGRES_DB: claims
           POSTGRES_USER: postgres
+          POSTGRES_DB: claims
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -h 127.0.0.1 -p 5432 -U postgres -d claims"
+          --health-cmd "pg_isready -U postgres -d claims"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -47,12 +45,10 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-          cache-dependency-path: |
-            requirements.txt
-            requirements-dev.txt
-      - run: pip install -r requirements-dev.txt
+      - run: pip install -r requirements.txt
+      - run: pip install pytest pytest-asyncio
       - run: python -m scripts.create_schema
-      - run: python -m pytest -q
+      - run: python -m pytest tests/ -q
 
   build:
     runs-on: ubuntu-latest
@@ -66,9 +62,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
-      POSTGRES_HOST: localhost
-      POSTGRES_USER: postgres
-      POSTGRES_DB: claims
     steps:
       - uses: actions/checkout@v4
       - run: docker compose up -d --build
