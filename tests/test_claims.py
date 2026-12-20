@@ -91,6 +91,5 @@ def test_list_and_validation():
     assert client.get(f'{PATH}/{uuid4()}').status_code == 404
 
 
-#проверка доступности базы
 def test_health():
-    assert client.get('/health').json() == {'status': 'ok', 'db': 'ok'}
+    assert False  # намеренно сломанный тест
